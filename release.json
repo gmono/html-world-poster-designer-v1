@@ -1,0 +1,23 @@
+{
+  "name": "海报设计师",
+  "version": "1.0.1",
+  "platform": "windows-x64",
+  "entry": "poster-designer-1.0.1-windows-x64/nw.exe",
+  "archive": "poster-designer-1.0.1-windows-x64.zip",
+  "bytes": 242924274,
+  "sha256": "eaa61422334766a1b7b441eb05f3a35f28320602c8e1231cc2185e2a747a1355",
+  "sourceRepository": "gmono/html-world-poster-designer-build",
+  "sourceCommit": "7de42352343133e27d08d3eac59f0bf1fab9ad8a",
+  "nw": "0.121.0",
+  "ci": {
+    "url": "https://github.com/gmono/html-world-poster-designer-v1/actions/runs/48984751485",
+    "runId": 48984751485,
+    "providerChecks": 10,
+    "runtimeChecks": 40,
+    "platform": "win32",
+    "passed": true
+  },
+  "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.1-windows",
+  "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.1-windows/poster-designer-1.0.1-windows-x64.zip",
+  "notes": "完整解压后运行 nw.exe。正式首次启动空白画板，使用真实磁盘和内嵌服务。代理需自行配置接口；系统文件选择器、原生鼠标拖窗、第三方模型、手机跨机器 Wi-Fi 和代码签名未验收。"
+}

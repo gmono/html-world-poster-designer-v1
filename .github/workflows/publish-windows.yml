@@ -1,0 +1,62 @@
+name: 发布已验收的 Windows 成品
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 本仓库已成功的 Windows 构建运行编号
+        required: true
+        type: string
+      sha256:
+        description: 已在本地核对的发行 ZIP SHA-256
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'gmono/html-world-poster-designer-v1' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 核对构建身份
+        uses: actions/github-script@v7
+        env:
+          BUILD_RUN_ID: ${{ inputs.run_id }}
+          EXPECTED_SHA256: ${{ inputs.sha256 }}
+        with:
+          script: |
+            if (!/^\d+$/.test(process.env.BUILD_RUN_ID)) throw new Error('运行编号无效');
+            if (!/^[0-9a-f]{64}$/.test(process.env.EXPECTED_SHA256)) throw new Error('SHA-256 无效');
+            const {data: run} = await github.rest.actions.getWorkflowRun({...context.repo, run_id: Number(process.env.BUILD_RUN_ID)});
+            if (run.conclusion !== 'success' || run.path !== '.github/workflows/windows.yml' || run.event !== 'workflow_dispatch' || run.actor.login !== context.repo.owner) throw new Error('必须使用本仓库所有者手动执行且成功的 Windows 构建');
+      - uses: actions/download-artifact@v4
+        with:
+          name: poster-designer-1.0.1-windows-x64
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: final
+      - name: 核对发行包与原生运行报告
+        env:
+          EXPECTED_SHA256: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          cd final
+          sha256sum --check poster-designer-1.0.1-windows-x64.zip.sha256
+          test "$(sha256sum poster-designer-1.0.1-windows-x64.zip | cut -d ' ' -f 1)" = "$EXPECTED_SHA256"
+          node -e 'const r=require("./windows-validation.json");if(r.passed!==true||r.phase!=="complete"||r.platform!=="win32"||r.checks.length!==40)throw Error("原生运行报告未通过")'
+      - name: 发布便携 ZIP 与校验文件
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD_RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+          Windows x64 便携版。完整解压后运行 nw.exe，保留旁边的 DLL、BIN 和资源文件。首次启动为空白画板，文档写入 data/。
+
+          免费 Windows CI 已完成 10 项接口回归和 40 项实际成品操作检查：https://github.com/$GH_REPO/actions/runs/$BUILD_RUN_ID
+
+          正式功能使用真实磁盘与服务；代理需要自行配置 OpenAI 兼容接口。第三方模型、手机跨机器 Wi-Fi、系统文件选择器、原生鼠标拖窗和代码签名尚未验收。
+          EOF
+          gh release create v1.0.1-windows final/poster-designer-1.0.1-windows-x64.zip final/poster-designer-1.0.1-windows-x64.zip.sha256 --title '海报设计师 1.0.1 · Windows x64' --notes-file "$RUNNER_TEMP/release-notes.md"
