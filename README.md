@@ -1,2 +1,5 @@
-# html-world-poster-designer-v1
-海报设计师 V1 Windows 成品、发布说明与免费 CI；应用源码保持私有。
+# 海报设计师 V1 成品
+
+本仓库运行免费标准 Windows CI，通过专用只读部署密钥取得指定提交的私有源码。应用源码、私钥和签名材料不进入本仓库。仅仓库所有者可手动触发，必须指定完整源码 SHA。
+
+Windows x64 便携包通过实际运行检查后发布到 Releases。完整解压后启动 nw.exe，文档保存在 data/；正式首次启动为空白画板。当前成品状态以 Release 和 release.json 为准。

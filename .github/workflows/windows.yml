@@ -1,0 +1,82 @@
+name: 海报设计师 Windows 免费标准 CI
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: 私有源码完整40位提交SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.repository == 'gmono/html-world-poster-designer-v1' && github.actor == github.repository_owner
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: source/海报设计师/v1
+    steps:
+      - name: 校验固定源码提交
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          if($env:SOURCE_SHA -notmatch '^[0-9a-f]{40}$'){throw '必须指定完整源码SHA'}
+      - uses: actions/checkout@v4
+        with:
+          repository: gmono/html-world-poster-designer-build
+          ref: ${{ inputs.source_sha }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+          show-progress: false
+          path: source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: 真实 Provider 与手机边界回归
+        shell: pwsh
+        run: node --test tests/*.test.cjs
+      - name: 下载并核对官方 NW.js SDK
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $name='nwjs-sdk-v0.121.0-win-x64.zip'
+          $archive=Join-Path $env:RUNNER_TEMP $name
+          Invoke-WebRequest ('https://dl.nwjs.io/v0.121.0/'+$name) -OutFile $archive
+          if((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'd060ccba3f91e7342707e8b1b067edf6ba0d8fa4520f27e9a239035eef1655da'){throw '官方 SHA-256 校验失败'}
+          Expand-Archive $archive -DestinationPath $env:RUNNER_TEMP
+      - name: 编译与打包
+        shell: pwsh
+        env:
+          POSTER_SOURCE_SHA: ${{ inputs.source_sha }}
+          POSTER_SOURCE_REPOSITORY: gmono/html-world-poster-designer-build
+        run: |
+          $ErrorActionPreference='Stop'
+          $output=Join-Path $env:RUNNER_TEMP 'poster-designer-1.0.1-windows-x64'
+          node release/build-windows.mjs "$env:RUNNER_TEMP/nwjs-sdk-v0.121.0-win-x64" $output
+          if($LASTEXITCODE -ne 0){throw '构建失败'}
+          $zip=$output+'.zip'
+          Compress-Archive $output $zip -CompressionLevel Optimal
+          $hash=(Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText($zip+'.sha256',$hash+'  poster-designer-1.0.1-windows-x64.zip'+"`n")
+      - name: 解压实际成品并运行完整任务
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $testRoot=Join-Path $env:RUNNER_TEMP 'poster-runtime-validation'
+          Expand-Archive "$env:RUNNER_TEMP/poster-designer-1.0.1-windows-x64.zip" $testRoot
+          $app=Join-Path $testRoot 'poster-designer-1.0.1-windows-x64'
+          node release/verify-runtime.mjs --app $app --runtime "$app/nw.exe" --report "$env:RUNNER_TEMP/windows-validation.json"
+          if($LASTEXITCODE -ne 0){throw 'Windows 实际运行验证失败'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: poster-designer-1.0.1-windows-x64
+          path: |
+            ${{ runner.temp }}/poster-designer-1.0.1-windows-x64.zip
+            ${{ runner.temp }}/poster-designer-1.0.1-windows-x64.zip.sha256
+            ${{ runner.temp }}/windows-validation.json
+          if-no-files-found: error
+          retention-days: 14
