@@ -1,0 +1,94 @@
+name: 海报设计师 Linux 免费标准 CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: 私有源码完整40位提交SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+
+concurrency:
+  group: poster-designer-linux-release
+  cancel-in-progress: false
+
+jobs:
+  linux:
+    if: github.repository == 'gmono/html-world-poster-designer-v1' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: source/海报设计师/v1
+    steps:
+      - name: 校验固定源码提交
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo '必须指定完整40位源码SHA' >&2; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          repository: gmono/html-world-poster-designer-build
+          ref: ${{ inputs.source_sha }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+          show-progress: false
+          path: source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: 安装 Xvfb 与 NW.js 运行库
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgtk-3-0 libnss3 libxss1 libxtst6 libgbm1 libsecret-1-0 || \
+            sudo apt-get install -y -qq xvfb libgtk-3-0 libnss3 libxss1 libxtst6 libgbm1 libsecret-1-0t64
+      - name: 真实 Provider、手机边界、代理与对象方法回归
+        shell: bash
+        run: node --test tests/*.test.cjs
+      - name: 下载并核对官方 NW.js SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/nwjs-sdk-v0.121.0-linux-x64.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" 'https://dl.nwjs.io/v0.121.0/nwjs-sdk-v0.121.0-linux-x64.tar.gz'
+          echo '9a3e436ce3691972e51c13d666ebb0cb35d6562efdc46e875fce987ce44662c6  '"$archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/nw-sdk"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/nw-sdk"
+      - name: 编译与打包
+        shell: bash
+        env:
+          POSTER_SOURCE_SHA: ${{ inputs.source_sha }}
+          POSTER_SOURCE_REPOSITORY: gmono/html-world-poster-designer-build
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/poster-designer-1.0.2-linux-x64"
+          node release/build-desktop.mjs --target linux-x64 --sdk "$RUNNER_TEMP/nw-sdk/nwjs-sdk-v0.121.0-linux-x64" --output "$output"
+          tar -czf "$output.tar.gz" -C "$RUNNER_TEMP" "poster-designer-1.0.2-linux-x64"
+          sha256sum "$output.tar.gz" | sed "s#$RUNNER_TEMP/##" > "$output.tar.gz.sha256"
+      - name: 解压实际成品并运行完整任务
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_root="$RUNNER_TEMP/poster-runtime-validation"
+          mkdir -p "$test_root"
+          tar -xzf "$RUNNER_TEMP/poster-designer-1.0.2-linux-x64.tar.gz" -C "$test_root"
+          app="$test_root/poster-designer-1.0.2-linux-x64"
+          xvfb-run -a node release/verify-runtime.mjs --app "$app" --runtime "$app/nw" --report "$RUNNER_TEMP/linux-validation.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: poster-designer-1.0.2-linux-x64
+          path: |
+            ${{ runner.temp }}/poster-designer-1.0.2-linux-x64.tar.gz
+            ${{ runner.temp }}/poster-designer-1.0.2-linux-x64.tar.gz.sha256
+            ${{ runner.temp }}/linux-validation.json
+          if-no-files-found: error
+          retention-days: 14

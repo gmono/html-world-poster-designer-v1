@@ -1,0 +1,110 @@
+name: 海报设计师 macOS 免费标准 CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: 私有源码完整40位提交SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+
+concurrency:
+  group: poster-designer-macos-release
+  cancel-in-progress: false
+
+jobs:
+  macos:
+    if: github.repository == 'gmono/html-world-poster-designer-v1' && github.actor == github.repository_owner
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macos-arm64
+            runner: macos-15
+            sdk: nwjs-sdk-v0.121.0-osx-arm64
+            sha256: e6fd9cd5be9bbc8642edd65311db5969ac5c5ee3e2c748b9895729564b609a66
+          - target: macos-x64
+            runner: macos-15-intel
+            sdk: nwjs-sdk-v0.121.0-osx-x64
+            sha256: f7a76fd083549489fc9aa7e70ad0412ba02970918c9338de337899ca47f30ee1
+    defaults:
+      run:
+        working-directory: source/海报设计师/v1
+    steps:
+      - name: 校验固定源码提交
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo '必须指定完整40位源码SHA' >&2; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          repository: gmono/html-world-poster-designer-build
+          ref: ${{ inputs.source_sha }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+          show-progress: false
+          path: source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: 真实 Provider、手机边界、代理与对象方法回归
+        shell: bash
+        run: node --test tests/*.test.cjs
+      - name: 下载并核对官方 NW.js SDK
+        shell: bash
+        env:
+          SDK_NAME: ${{ matrix.sdk }}
+          SDK_SHA256: ${{ matrix.sha256 }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/$SDK_NAME.zip"
+          curl -fsSL --retry 3 -o "$archive" "https://dl.nwjs.io/v0.121.0/$SDK_NAME.zip"
+          echo "$SDK_SHA256  $archive" | shasum -a 256 -c -
+          mkdir -p "$RUNNER_TEMP/nw-sdk"
+          ditto -x -k "$archive" "$RUNNER_TEMP/nw-sdk"
+      - name: 编译与打包
+        shell: bash
+        env:
+          POSTER_SOURCE_SHA: ${{ inputs.source_sha }}
+          POSTER_SOURCE_REPOSITORY: gmono/html-world-poster-designer-build
+          TARGET: ${{ matrix.target }}
+          SDK_NAME: ${{ matrix.sdk }}
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/poster-designer-1.0.2-$TARGET"
+          node release/build-desktop.mjs --target "$TARGET" --sdk "$RUNNER_TEMP/nw-sdk/$SDK_NAME" --output "$output"
+          xattr -cr "$output/poster-designer.app"
+          codesign --force --deep --sign - "$output/poster-designer.app"
+          codesign --verify --deep --strict --verbose=2 "$output/poster-designer.app"
+          archive="$output.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$output" "$archive"
+          shasum -a 256 "$archive" | sed "s#$RUNNER_TEMP/##" > "$archive.sha256"
+      - name: 解压实际成品并运行完整任务
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          test_root="$RUNNER_TEMP/poster-runtime-validation-$TARGET"
+          mkdir -p "$test_root"
+          ditto -x -k "$RUNNER_TEMP/poster-designer-1.0.2-$TARGET.zip" "$test_root"
+          app="$test_root/poster-designer-1.0.2-$TARGET"
+          xattr -cr "$app/poster-designer.app"
+          node release/verify-runtime.mjs --app "$app" --runtime "$app/poster-designer.app/Contents/MacOS/nwjs" --report "$RUNNER_TEMP/$TARGET-validation.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: poster-designer-1.0.2-${{ matrix.target }}
+          path: |
+            ${{ runner.temp }}/poster-designer-1.0.2-${{ matrix.target }}.zip
+            ${{ runner.temp }}/poster-designer-1.0.2-${{ matrix.target }}.zip.sha256
+            ${{ runner.temp }}/${{ matrix.target }}-validation.json
+          if-no-files-found: error
+          retention-days: 14
