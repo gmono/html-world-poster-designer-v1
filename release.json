@@ -1,23 +1,60 @@
 {
   "name": "海报设计师",
-  "version": "1.0.1",
-  "platform": "windows-x64",
-  "entry": "poster-designer-1.0.1-windows-x64/nw.exe",
-  "archive": "poster-designer-1.0.1-windows-x64.zip",
-  "bytes": 242924274,
-  "sha256": "eaa61422334766a1b7b441eb05f3a35f28320602c8e1231cc2185e2a747a1355",
+  "version": "1.0.2",
   "sourceRepository": "gmono/html-world-poster-designer-build",
-  "sourceCommit": "7de42352343133e27d08d3eac59f0bf1fab9ad8a",
+  "sourceCommit": "0ee4c83364eaaf560abfaef14a3b53344f915df6",
   "nw": "0.121.0",
-  "ci": {
-    "url": "https://github.com/gmono/html-world-poster-designer-v1/actions/runs/48984751485",
-    "runId": 48984751485,
-    "providerChecks": 10,
-    "runtimeChecks": 40,
-    "platform": "win32",
-    "passed": true
-  },
-  "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.1-windows",
-  "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.1-windows/poster-designer-1.0.1-windows-x64.zip",
-  "notes": "完整解压后运行 nw.exe。正式首次启动空白画板，使用真实磁盘和内嵌服务。代理需自行配置接口；系统文件选择器、原生鼠标拖窗、第三方模型、手机跨机器 Wi-Fi 和代码签名未验收。"
+  "frame": false,
+  "nodeChecks": 76,
+  "runtimeChecksPerPlatform": 53,
+  "localHashVerified": true,
+  "releaseDigestVerified": true,
+  "platforms": [
+    {
+      "platform": "windows-x64",
+      "entry": "poster-designer-1.0.2-windows-x64/nw.exe",
+      "archive": "poster-designer-1.0.2-windows-x64.zip",
+      "bytes": 243612908,
+      "sha256": "7c168fba83a56480fc00ec9875c901e9b95a26af05132116d7c4014b58f95ff0",
+      "buildRunId": 53207350274,
+      "publishRunId": 53214257970,
+      "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.2-windows-x64",
+      "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.2-windows-x64/poster-designer-1.0.2-windows-x64.zip"
+    },
+    {
+      "platform": "linux-x64",
+      "entry": "poster-designer-1.0.2-linux-x64/nw",
+      "archive": "poster-designer-1.0.2-linux-x64.tar.gz",
+      "bytes": 220874371,
+      "sha256": "75da8ee8900bf3202c63bc42886c81c68bd94db66f210c8fd2464af4f583653f",
+      "buildRunId": 53207356957,
+      "publishRunId": 53214193706,
+      "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.2-linux-x64",
+      "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.2-linux-x64/poster-designer-1.0.2-linux-x64.tar.gz"
+    },
+    {
+      "platform": "macos-x64",
+      "entry": "poster-designer-1.0.2-macos-x64/poster-designer.app",
+      "archive": "poster-designer-1.0.2-macos-x64.zip",
+      "bytes": 207824918,
+      "sha256": "b551ec1e288fb648cac6ba1c326e65f451d7e5555271b6da64136819047e57b5",
+      "buildRunId": 53207363746,
+      "publishRunId": 53214200897,
+      "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.2-macos-x64",
+      "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.2-macos-x64/poster-designer-1.0.2-macos-x64.zip"
+    },
+    {
+      "platform": "macos-arm64",
+      "entry": "poster-designer-1.0.2-macos-arm64/poster-designer.app",
+      "archive": "poster-designer-1.0.2-macos-arm64.zip",
+      "bytes": 185404484,
+      "sha256": "97c3f144cea599225adae264288bab8384866955501674f6a09b078f1de22e5c",
+      "buildRunId": 53207363746,
+      "publishRunId": 53214207179,
+      "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.2-macos-arm64",
+      "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.2-macos-arm64/poster-designer-1.0.2-macos-arm64.zip"
+    }
+  ],
+  "previousRelease": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.1-windows",
+  "notes": "完整解压并保留整个运行目录；首次启动空白画板，真实磁盘和内嵌服务，代理需自行配置。macOS 已作 ad-hoc 签名，未作 Developer ID 签名或公证。系统文件选择器、宿主鼠标拖窗、真实第三方模型、手机跨机器 Wi-Fi、Windows 代码签名和 Windows 10 单独兼容性未验收。"
 }
