@@ -1,60 +1,66 @@
 {
   "name": "海报设计师",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "sourceRepository": "gmono/html-world-poster-designer-build",
-  "sourceCommit": "0ee4c83364eaaf560abfaef14a3b53344f915df6",
+  "sourceCommit": "98b610508da1328175429c87d10338abf1cafbfa",
   "nw": "0.121.0",
   "frame": false,
-  "nodeChecks": 76,
-  "runtimeChecksPerPlatform": 53,
+  "nodeChecks": 222,
+  "typedMethodCombinations": 141,
+  "runtimeChecksPerPlatform": 58,
   "localHashVerified": true,
   "releaseDigestVerified": true,
   "platforms": [
     {
       "platform": "windows-x64",
-      "entry": "poster-designer-1.0.2-windows-x64/nw.exe",
-      "archive": "poster-designer-1.0.2-windows-x64.zip",
-      "bytes": 243612908,
-      "sha256": "7c168fba83a56480fc00ec9875c901e9b95a26af05132116d7c4014b58f95ff0",
-      "buildRunId": 53207350274,
-      "publishRunId": 53214257970,
-      "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.2-windows-x64",
-      "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.2-windows-x64/poster-designer-1.0.2-windows-x64.zip"
+      "entry": "poster-designer-1.0.3-windows-x64/nw.exe",
+      "archive": "poster-designer-1.0.3-windows-x64.zip",
+      "bytes": 243616100,
+      "sha256": "c4dd9daf64f2210b0527fa442d4865f3205b0e7334a63026f7c29ccf05092757",
+      "buildRunId": 53221104384,
+      "publishRunId": 53224006779,
+      "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.3-windows-x64",
+      "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.3-windows-x64/poster-designer-1.0.3-windows-x64.zip"
     },
     {
       "platform": "linux-x64",
-      "entry": "poster-designer-1.0.2-linux-x64/nw",
-      "archive": "poster-designer-1.0.2-linux-x64.tar.gz",
-      "bytes": 220874371,
-      "sha256": "75da8ee8900bf3202c63bc42886c81c68bd94db66f210c8fd2464af4f583653f",
-      "buildRunId": 53207356957,
-      "publishRunId": 53214193706,
-      "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.2-linux-x64",
-      "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.2-linux-x64/poster-designer-1.0.2-linux-x64.tar.gz"
+      "entry": "poster-designer-1.0.3-linux-x64/nw",
+      "archive": "poster-designer-1.0.3-linux-x64.tar.gz",
+      "bytes": 220865843,
+      "sha256": "1cbbc348239beabba391fc6ac7981b61d3ad05aa72ec4e9a83b1a81afce7e937",
+      "buildRunId": 53221110833,
+      "publishRunId": 53224024596,
+      "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.3-linux-x64",
+      "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.3-linux-x64/poster-designer-1.0.3-linux-x64.tar.gz"
     },
     {
       "platform": "macos-x64",
-      "entry": "poster-designer-1.0.2-macos-x64/poster-designer.app",
-      "archive": "poster-designer-1.0.2-macos-x64.zip",
-      "bytes": 207824918,
-      "sha256": "b551ec1e288fb648cac6ba1c326e65f451d7e5555271b6da64136819047e57b5",
-      "buildRunId": 53207363746,
-      "publishRunId": 53214200897,
-      "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.2-macos-x64",
-      "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.2-macos-x64/poster-designer-1.0.2-macos-x64.zip"
+      "entry": "poster-designer-1.0.3-macos-x64/poster-designer.app",
+      "archive": "poster-designer-1.0.3-macos-x64.zip",
+      "bytes": 207828180,
+      "sha256": "9e097c8f1f51ebff585c47475bb9c4430b674d9b6abaf3e84920da2d61313ec0",
+      "buildRunId": 53221121185,
+      "publishRunId": 53224040553,
+      "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.3-macos-x64",
+      "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.3-macos-x64/poster-designer-1.0.3-macos-x64.zip"
     },
     {
       "platform": "macos-arm64",
-      "entry": "poster-designer-1.0.2-macos-arm64/poster-designer.app",
-      "archive": "poster-designer-1.0.2-macos-arm64.zip",
-      "bytes": 185404484,
-      "sha256": "97c3f144cea599225adae264288bab8384866955501674f6a09b078f1de22e5c",
-      "buildRunId": 53207363746,
-      "publishRunId": 53214207179,
-      "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.2-macos-arm64",
-      "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.2-macos-arm64/poster-designer-1.0.2-macos-arm64.zip"
+      "entry": "poster-designer-1.0.3-macos-arm64/poster-designer.app",
+      "archive": "poster-designer-1.0.3-macos-arm64.zip",
+      "bytes": 185407759,
+      "sha256": "3330a981cc07ac62bde377ce1369d7cc7c8c4a9895acb59beb29c975e34aac74",
+      "buildRunId": 53221121185,
+      "publishRunId": 53224057510,
+      "release": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.3-macos-arm64",
+      "download": "https://github.com/gmono/html-world-poster-designer-v1/releases/download/v1.0.3-macos-arm64/poster-designer-1.0.3-macos-arm64.zip"
     }
   ],
-  "previousRelease": "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.1-windows",
-  "notes": "完整解压并保留整个运行目录；首次启动空白画板，真实磁盘和内嵌服务，代理需自行配置。macOS 已作 ad-hoc 签名，未作 Developer ID 签名或公证。系统文件选择器、宿主鼠标拖窗、真实第三方模型、手机跨机器 Wi-Fi、Windows 代码签名和 Windows 10 单独兼容性未验收。"
+  "previousReleases": [
+    "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.2-windows-x64",
+    "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.2-linux-x64",
+    "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.2-macos-x64",
+    "https://github.com/gmono/html-world-poster-designer-v1/releases/tag/v1.0.2-macos-arm64"
+  ],
+  "notes": "完整解压并保留运行目录；首次空白画板，真实磁盘和内嵌服务。macOS ad-hoc 签名，未作 Developer ID／公证。系统文件选择器、真实模型、跨机器真机、宿主鼠标拖窗、Windows代码签名及Win10单独兼容性未验收。原复杂文档挂起未复现，短时动态采样不能排除长期泄漏。"
 }
