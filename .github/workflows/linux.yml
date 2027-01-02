@@ -69,9 +69,9 @@ jobs:
           POSTER_SOURCE_REPOSITORY: gmono/html-world-poster-designer-build
         run: |
           set -euo pipefail
-          output="$RUNNER_TEMP/poster-designer-1.0.2-linux-x64"
+          output="$RUNNER_TEMP/poster-designer-1.0.3-linux-x64"
           node release/build-desktop.mjs --target linux-x64 --sdk "$RUNNER_TEMP/nw-sdk/nwjs-sdk-v0.121.0-linux-x64" --output "$output"
-          tar -czf "$output.tar.gz" -C "$RUNNER_TEMP" "poster-designer-1.0.2-linux-x64"
+          tar -czf "$output.tar.gz" -C "$RUNNER_TEMP" "poster-designer-1.0.3-linux-x64"
           sha256sum "$output.tar.gz" | sed "s#$RUNNER_TEMP/##" > "$output.tar.gz.sha256"
       - name: 解压实际成品并运行完整任务
         shell: bash
@@ -79,16 +79,16 @@ jobs:
           set -euo pipefail
           test_root="$RUNNER_TEMP/poster-runtime-validation"
           mkdir -p "$test_root"
-          tar -xzf "$RUNNER_TEMP/poster-designer-1.0.2-linux-x64.tar.gz" -C "$test_root"
-          app="$test_root/poster-designer-1.0.2-linux-x64"
+          tar -xzf "$RUNNER_TEMP/poster-designer-1.0.3-linux-x64.tar.gz" -C "$test_root"
+          app="$test_root/poster-designer-1.0.3-linux-x64"
           xvfb-run -a node release/verify-runtime.mjs --app "$app" --runtime "$app/nw" --report "$RUNNER_TEMP/linux-validation.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: poster-designer-1.0.2-linux-x64
+          name: poster-designer-1.0.3-linux-x64
           path: |
-            ${{ runner.temp }}/poster-designer-1.0.2-linux-x64.tar.gz
-            ${{ runner.temp }}/poster-designer-1.0.2-linux-x64.tar.gz.sha256
+            ${{ runner.temp }}/poster-designer-1.0.3-linux-x64.tar.gz
+            ${{ runner.temp }}/poster-designer-1.0.3-linux-x64.tar.gz.sha256
             ${{ runner.temp }}/linux-validation.json
           if-no-files-found: error
           retention-days: 14

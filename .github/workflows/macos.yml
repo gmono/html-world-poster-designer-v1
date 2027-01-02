@@ -78,7 +78,7 @@ jobs:
           SDK_NAME: ${{ matrix.sdk }}
         run: |
           set -euo pipefail
-          output="$RUNNER_TEMP/poster-designer-1.0.2-$TARGET"
+          output="$RUNNER_TEMP/poster-designer-1.0.3-$TARGET"
           node release/build-desktop.mjs --target "$TARGET" --sdk "$RUNNER_TEMP/nw-sdk/$SDK_NAME" --output "$output"
           xattr -cr "$output/poster-designer.app"
           codesign --force --deep --sign - "$output/poster-designer.app"
@@ -94,17 +94,17 @@ jobs:
           set -euo pipefail
           test_root="$RUNNER_TEMP/poster-runtime-validation-$TARGET"
           mkdir -p "$test_root"
-          ditto -x -k "$RUNNER_TEMP/poster-designer-1.0.2-$TARGET.zip" "$test_root"
-          app="$test_root/poster-designer-1.0.2-$TARGET"
+          ditto -x -k "$RUNNER_TEMP/poster-designer-1.0.3-$TARGET.zip" "$test_root"
+          app="$test_root/poster-designer-1.0.3-$TARGET"
           xattr -cr "$app/poster-designer.app"
           node release/verify-runtime.mjs --app "$app" --runtime "$app/poster-designer.app/Contents/MacOS/nwjs" --report "$RUNNER_TEMP/$TARGET-validation.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: poster-designer-1.0.2-${{ matrix.target }}
+          name: poster-designer-1.0.3-${{ matrix.target }}
           path: |
-            ${{ runner.temp }}/poster-designer-1.0.2-${{ matrix.target }}.zip
-            ${{ runner.temp }}/poster-designer-1.0.2-${{ matrix.target }}.zip.sha256
+            ${{ runner.temp }}/poster-designer-1.0.3-${{ matrix.target }}.zip
+            ${{ runner.temp }}/poster-designer-1.0.3-${{ matrix.target }}.zip.sha256
             ${{ runner.temp }}/${{ matrix.target }}-validation.json
           if-no-files-found: error
           retention-days: 14

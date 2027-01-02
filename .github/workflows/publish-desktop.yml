@@ -52,7 +52,7 @@ jobs:
             if (run.conclusion !== 'success' || run.path !== '.github/workflows/' + workflowByPlatform[platform] || run.event !== 'workflow_dispatch' || run.actor.login !== context.repo.owner) throw new Error('必须使用本仓库所有者手动执行且成功的对应平台构建');
       - uses: actions/download-artifact@v4
         with:
-          name: poster-designer-1.0.2-${{ inputs.platform }}
+          name: poster-designer-1.0.3-${{ inputs.platform }}
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
           path: final
@@ -65,20 +65,20 @@ jobs:
           cd final
           case "$PLATFORM" in
             windows-x64)
-              sha256sum --check poster-designer-1.0.2-windows-x64.zip.sha256
-              test "$(sha256sum poster-designer-1.0.2-windows-x64.zip | cut -d ' ' -f 1)" = "$EXPECTED_SHA256"
+              sha256sum --check poster-designer-1.0.3-windows-x64.zip.sha256
+              test "$(sha256sum poster-designer-1.0.3-windows-x64.zip | cut -d ' ' -f 1)" = "$EXPECTED_SHA256"
               report=windows-validation.json; expected=win32;;
             linux-x64)
-              sha256sum --check poster-designer-1.0.2-linux-x64.tar.gz.sha256
-              test "$(sha256sum poster-designer-1.0.2-linux-x64.tar.gz | cut -d ' ' -f 1)" = "$EXPECTED_SHA256"
+              sha256sum --check poster-designer-1.0.3-linux-x64.tar.gz.sha256
+              test "$(sha256sum poster-designer-1.0.3-linux-x64.tar.gz | cut -d ' ' -f 1)" = "$EXPECTED_SHA256"
               report=linux-validation.json; expected=linux;;
             macos-arm64|macos-x64)
-              sha256sum --check "poster-designer-1.0.2-$PLATFORM.zip.sha256"
-              test "$(sha256sum "poster-designer-1.0.2-$PLATFORM.zip" | cut -d ' ' -f 1)" = "$EXPECTED_SHA256"
+              sha256sum --check "poster-designer-1.0.3-$PLATFORM.zip.sha256"
+              test "$(sha256sum "poster-designer-1.0.3-$PLATFORM.zip" | cut -d ' ' -f 1)" = "$EXPECTED_SHA256"
               report="$PLATFORM-validation.json"; expected=darwin;;
             *) exit 1;;
           esac
-          REPORT="$report" EXPECTED_PLATFORM="$expected" node -e 'const r=require("./"+process.env.REPORT);if(r.passed!==true||r.phase!=="complete"||r.platform!==process.env.EXPECTED_PLATFORM||r.checks.length!==53)throw Error("原生运行报告未通过")'
+          REPORT="$report" EXPECTED_PLATFORM="$expected" node -e 'const r=require("./"+process.env.REPORT);if(r.passed!==true||r.phase!=="complete"||r.platform!==process.env.EXPECTED_PLATFORM||r.checks.length!==58)throw Error("原生运行报告未通过")'
       - name: 发布桌面成品
         env:
           GH_TOKEN: ${{ github.token }}
@@ -88,9 +88,9 @@ jobs:
         run: |
           set -euo pipefail
           case "$PLATFORM" in
-            windows-x64) archive=final/poster-designer-1.0.2-windows-x64.zip; notes='Windows x64 便携版。完整解压后运行 nw.exe，保留旁边的 DLL、BIN 和资源文件。';;
-            linux-x64) archive=final/poster-designer-1.0.2-linux-x64.tar.gz; notes='Linux x64 便携版。解压后在有写入权限的目录运行 ./nw，保留运行时文件与权限。';;
-            macos-arm64|macos-x64) archive="final/poster-designer-1.0.2-$PLATFORM.zip"; notes='macOS 应用包。解压后打开 poster-designer.app；已作 ad-hoc 签名，未使用 Developer ID 签名或 Apple 公证，首次打开可能受到系统安全检查限制。';;
+            windows-x64) archive=final/poster-designer-1.0.3-windows-x64.zip; notes='Windows x64 便携版。完整解压后运行 nw.exe，保留旁边的 DLL、BIN 和资源文件。';;
+            linux-x64) archive=final/poster-designer-1.0.3-linux-x64.tar.gz; notes='Linux x64 便携版。解压后在有写入权限的目录运行 ./nw，保留运行时文件与权限。';;
+            macos-arm64|macos-x64) archive="final/poster-designer-1.0.3-$PLATFORM.zip"; notes='macOS 应用包。解压后打开 poster-designer.app；已作 ad-hoc 签名，未使用 Developer ID 签名或 Apple 公证，首次打开可能受到系统安全检查限制。';;
           esac
           sha_file="$archive.sha256"
           report="final/$(case "$PLATFORM" in windows-x64) echo windows-validation.json;; linux-x64) echo linux-validation.json;; *) echo "$PLATFORM-validation.json";; esac)"
@@ -102,4 +102,4 @@ jobs:
 
           免费 CI 已完成 Node 回归与 53 项实际成品原生操作检查：https://github.com/$GH_REPO/actions/runs/$BUILD_RUN_ID
           EOF
-          gh release create "v1.0.2-$PLATFORM" "$archive" "$sha_file" "$report" --title "海报设计师 1.0.2 · $PLATFORM" --notes-file "$notes_file"
+          gh release create "v1.0.3-$PLATFORM" "$archive" "$sha_file" "$report" --title "海报设计师 1.0.3 · $PLATFORM" --notes-file "$notes_file"
